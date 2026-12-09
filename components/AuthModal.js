@@ -31,6 +31,8 @@ export default function AuthModal() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/foryou");
+      setEmail("");
+      setPassword("");
       closeAuthModal()
     } catch (err) {
       setError(err.message);
@@ -205,7 +207,6 @@ export default function AuthModal() {
               >
                 Don't have an account?
               </button>
-              <button onClick={handleSignOut}>logout</button>
               <div
                 onClick={closeAuthModal}
                 className="auth-close"
@@ -238,122 +239,3 @@ export default function AuthModal() {
     </main>
   );
 }
-
-// "use client";
-
-// import { useRouter } from "next/navigation";
-// import { useState } from "react";
-// import { auth } from '../firebase/init'
-// import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
-
-// export default function AuthModal() {
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-//   const router = useRouter();
-//   const [loginOrSignup, setloginOrSignup] = useState(true);
-//   const [error, setError] = useState("");
-
-//   function handleLogin(e) {
-//     e.preventDefault();
-//     setError("");
-
-//     signInWithEmailAndPassword(auth, email, password)
-//     .then(({ user }) => {
-//         console.log(user)
-//         router.push('/foryou')
-//     })
-//     .catch((error) => {
-//         console.log(error);
-//     })
-//   }
-
-//   function handleSignUp(e) {
-//     e.preventDefault();
-//     setError("");
-
-//     createUserWithEmailAndPassword(auth, email, password)
-//     .then(({ user }) => {
-//         console.log(user)
-//     })
-//     .catch((error) => {
-//         console.log(error);
-//     })
-
-//   }
-
-//   return (
-//     <main>
-//       {loginOrSignup ? (
-//         <div>
-//           <h1>Log in to Summarist</h1>
-//           <button type="button">Login as a Guest</button>
-//           <div>or</div>
-//           <button type="button">Login with Google</button>
-//           <div>or</div>
-
-//             {error && <p style={{ color: "red" }}>{error}</p>}
-
-//           <form onSubmit={handleLogin}>
-//             <input
-//               value={email}
-//               onChange={(e) => setEmail(e.target.value)}
-//               type="email"
-//               placeholder="Email Address"
-//               required
-//             />
-//             <input
-//               value={password}
-//               onChange={(e) => setPassword(e.target.value)}
-//               type="password"
-//               placeholder="Password"
-//               required
-//             />
-//             <button type="submit">Login</button>
-//           </form>
-//         </div>
-//       ) : (
-//         <div>
-//           <h1>Sign up to Summarist</h1>
-//           <button type="button">Sign up with Google</button>
-//           <div>or</div>
-
-//             {error && <p style={{ color: "red" }}>{error}</p>}
-
-//           <form onSubmit={handleSignUp}>
-//             <input
-//               value={email}
-//               onChange={(e) => setEmail(e.target.value)}
-//               type="email"
-//               placeholder="Email Address"
-//               required
-//             />
-//             <input
-//               value={password}
-//               onChange={(e) => setPassword(e.target.value)}
-//               type="password"
-//               placeholder="Password"
-//               required
-//             />
-//             <button type="submit">Sign up</button>
-//           </form>
-//         </div>
-//       )}
-
-//       {loginOrSignup ? (
-//         <>
-//           <div>Forgot your password?</div>
-//           <button
-//             type="button"
-//             onClick={() => setloginOrSignup(!loginOrSignup)}
-//           >
-//             Don't have an account?
-//           </button>
-//         </>
-//       ) : (
-//         <button type="button" onClick={() => setloginOrSignup(!loginOrSignup)}>
-//           Already have an account?
-//         </button>
-//       )}
-//     </main>
-//   );
-// }

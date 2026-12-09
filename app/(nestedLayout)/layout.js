@@ -1,13 +1,6 @@
-import SearchBar from "@/components/SearchBar";
-import SideBar from "@/components/SideBar";
+import DashboardShell from "@/components/DashboardShell";
+
 
 export default function NestedLayout({ children }) {
-  return (
-    <>
-    <SideBar />
-      <SearchBar />
-      
-      {children}
-    </>
-  );
+  return <DashboardShell>{children}</DashboardShell>;
 }

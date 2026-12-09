@@ -5,19 +5,23 @@ import axios from "axios";
 import Books from "@/components/Books";
 import SelectBook from "@/components/SelectBook";
 import { useAuth } from "@/context/AuthContext"; 
+import SkeletonBook from "@/components/SkeletonBook";
 
 export default function ForYou() {
   const [selectedBook, setSelectedBook] = useState([]);
   const [recommendedBook, setRecommendedBook] = useState([]);
   const [suggestedBook, setSuggestedBook] = useState([]);
+  const [loading, setLoading] = useState(true)
   const { user, openAuthModal, closeAuthModal } = useAuth();
   
 
   async function fetchSelectedData() {
+    setLoading(true)
     const { data } = await axios.get(
       "https://us-central1-summaristt.cloudfunctions.net/getBooks?status=selected",
     );
     setSelectedBook(data);
+    setLoading(false)
   }
 
   async function fetchRecommendedData() {
@@ -45,7 +49,9 @@ export default function ForYou() {
       <div className="container">
         <div className="for-you__wrapper">
           <div className="for-you__title">Selected just for you</div>
-          <SelectBook selectedBook={selectedBook} />
+          {loading ? <div className="selected__book--skeleton"></div> : <SelectBook selectedBook={selectedBook} />}
+          
+          
 
           <div>
             <div className="for-you__title">Recommended For You</div>
@@ -53,7 +59,9 @@ export default function ForYou() {
               We think you'll like these
             </div>
             <div className="for-you__recommended--books">
-              <Books recommendedBook={recommendedBook} />
+              {loading ? <SkeletonBook /> : <Books recommendedBook={recommendedBook} />}
+              
+              
             </div>
           </div>
 
@@ -61,7 +69,9 @@ export default function ForYou() {
             <div className="for-you__title">Suggested Books</div>
             <div className="for-you__sub--title">Browse those books</div>
             <div className="for-you__recommended--books">
-              <Books suggestedBook={suggestedBook}/>
+              {loading ? <SkeletonBook /> : <Books suggestedBook={suggestedBook}/>}
+              
+              
             </div>
           </div>
         </div>

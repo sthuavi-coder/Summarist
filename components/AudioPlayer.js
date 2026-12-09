@@ -117,7 +117,7 @@ const skipBackward = () => {
 
       <div className="audio__track--wrapper">
         <figure className="audio__track--image-mask">
-          <figure className="book__image--wrapper">
+          <figure>
             <img className="book__image player-img" src={book.imageLink}></img>
           </figure>
         </figure>

@@ -19,8 +19,10 @@ export default function BookPage() {
   const { id } = useParams();
   const [bookData, setBookData] = useState({});
   const [isFavorite, setIsFavorite] = useState(false);
-  const [savedBook, setSavedBook] = useState([])
+  const [savedBook, setSavedBook] = useState([]);
+  const [loading, setLoading] = useState(true)
   const router = useRouter();
+
 
   function handleReadClick() {
     if (!user) {
@@ -30,10 +32,12 @@ export default function BookPage() {
   }
 
   async function booksData() {
+    setLoading(true)
     const { data } = await axios.get(
       `https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`,
     );
     setBookData(data);
+    setLoading(false)
   }
 
   useEffect(() => {
@@ -64,6 +68,19 @@ export default function BookPage() {
       <div className="row">
         <div className="container">
           <div className="inner__wrapper">
+            {loading ? <div className="inner__book--skeleton">
+              <div className="inner__book--skeleton-content">
+                <div className="inner-skeleton" style={{width: "70%", height: "32px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "40%", height: "32px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "100%", height: "32px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "45%", height: "64px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "50%", height: "32px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "20%", height: "32px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "50%", height: "64px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "80%", height: "180px", marginBottom: "16px"}}></div>
+                <div className="inner-skeleton" style={{width: "80%", height: "268px"}}></div>
+              </div>
+            </div> : 
             <div className="inner__book">
               <div className="inner-book__title">
                 {bookData.title}
@@ -170,13 +187,17 @@ export default function BookPage() {
                 {bookData.authorDescription}
               </div>
             </div>
+            }
+            
+            
 
             <div className="inner-book--img-wrapper">
               <figure
                 className="book__image--wrapper"
                 style={{ height: "300px", width: "300px", minWidth: "300px" }}
               >
-                <img className="book__image" src={bookData.imageLink}></img>
+                {loading ? <div className="inner__book--skeleton-img" style={{width: "300px", height: "300px", marginBottom: "16px"}}></div> : <img className="book__image" src={bookData.imageLink}></img>}
+                
               </figure>
             </div>
           </div>

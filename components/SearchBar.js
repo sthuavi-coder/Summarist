@@ -9,14 +9,11 @@ import axios from "axios";
 import Link from "next/link";
 import SideBar from "./SideBar";
 
-export default function SearchBar() {
+export default function SearchBar({ sidebarOpen, setSidebarOpen }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [results, setResults] = useState([]);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const [loading, setLoading] = useState(false);
   const debouncedSearch = useDebounce(searchTerm, 300);
-
-  console.log(sidebarOpen);
 
   useEffect(() => {
     if (!debouncedSearch.trim()) {
@@ -25,6 +22,7 @@ export default function SearchBar() {
     }
 
     async function fetchBooks() {
+      setLoading(true)
       try {
         const { data } = await axios.get(
           `https://us-central1-summaristt.cloudfunctions.net/getBooksByAuthorOrTitle?search=${encodeURIComponent(
@@ -33,7 +31,7 @@ export default function SearchBar() {
         );
 
         setResults(data);
-        //  console.log("API response for:", debouncedSearch, data, "results:", results);
+        setLoading(false)
       } catch (err) {
         console.error("Search failed:", err);
       }
@@ -46,9 +44,6 @@ export default function SearchBar() {
     <div className="wrapper">
       <div className="search__background">
         <div className="search__wrapper">
-          {/* <figure>
-            <img src={logo.src}></img>
-          </figure> */}
           <div className="search__content">
             <div className="search">
               <div className="search__input--wrapper">
@@ -66,12 +61,21 @@ export default function SearchBar() {
               </div>
             </div>
             <div className="sidebar__toggle--btn" onClick={() => setSidebarOpen(!sidebarOpen)}>
-              <GiHamburgerMenu size={24} />
+              {sidebarOpen ? <FaTimes size={24} /> : <GiHamburgerMenu size={24} />}
             </div>
           </div>
           
           <div className={searchTerm ? "search__books--wrapper" : ""}>
-            {results.map((book, index) => (
+            {loading ? 
+            <div className="search__skeleton--wrapper">
+              <div className="search__skeleton" style={{width: "300px", height: "100px", marginBottom: "16px"}}></div>
+              <div className="search__skeleton" style={{width: "300px", height: "100px", marginBottom: "16px"}}></div>
+              <div className="search__skeleton" style={{width: "300px", height: "100px", marginBottom: "16px"}}></div>
+              <div className="search__skeleton" style={{width: "300px", height: "100px", marginBottom: "16px"}}></div>
+              <div className="search__skeleton" style={{width: "300px", height: "100px"}}></div>
+            </div>  
+            :
+            results.map((book, index) => (
               <Link href={`/book/${book.id}`} className="search__book--link" key={index} onClick={() => setSearchTerm("")}>
                 <audio src={book.audioLink}></audio>
 
@@ -86,11 +90,11 @@ export default function SearchBar() {
                   ></img>
                 </figure>
                 <div>
-                  <div className="serch__book--title">{book.title}</div>
+                  <div className="search__book--title">{book.title}</div>
                   <div className="search__book--author">{book.author}</div>
                   <div className="search__book--duration">
                     <div className="recommended__book--details">
-                      <div className="recommende__book--details-icon">
+                      <div className="recommended__book--details-icon">
                         <FaRegClock size={14} />
                       </div>
                       <div className="recommended__book--details-text">
@@ -100,7 +104,9 @@ export default function SearchBar() {
                   </div>
                 </div>
               </Link>
-            ))}
+            ))
+          }
+            
           </div>
           
         </div>
