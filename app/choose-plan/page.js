@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { IoDocument } from "react-icons/io5";
 import pricingTop from "../../assets/pricing-top.png";
@@ -7,42 +7,39 @@ import { RiShakeHandsFill } from "react-icons/ri";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { app } from "@/firebase/init"
+import { app } from "@/firebase/init";
 import { getCheckoutUrl } from "@/lib/stripePayment";
 
 const YEARLY_PRICE_ID = "price_1UipcbMBi76ObgAfPLDegVtB";
 const MONTHLY_PRICE_ID = "price_1UimhaMBi76ObgAfKwY3c3Yr";
 
-
 export default function ChoosePlan() {
-    const { user, openAuthModal } = useAuth();
-    const [selectedPlan, setSelectedPlan] = useState("yearly");
-    const [selectedLadder, setSelectedLadder] = useState(null)
+  const { user, openAuthModal } = useAuth();
+  const [selectedPlan, setSelectedPlan] = useState("yearly");
+  const [selectedLadder, setSelectedLadder] = useState(null);
 
-    function handleLadderClick(tabName) {
-        setSelectedLadder((prev) => (prev === tabName ? null : tabName))
+  function handleLadderClick(tabName) {
+    setSelectedLadder((prev) => (prev === tabName ? null : tabName));
+  }
+
+  async function handleReadClick() {
+    if (!user) {
+      openAuthModal();
+      return;
     }
 
-async function handleReadClick() {
-  if (!user) {
-    openAuthModal();
-    return;
+    const isYearly = selectedPlan === "yearly";
+    const priceId = isYearly ? YEARLY_PRICE_ID : MONTHLY_PRICE_ID;
+    const trialDays = isYearly ? 7 : 0;
+
+    try {
+      const checkoutUrl = await getCheckoutUrl(app, priceId, trialDays);
+      window.location.assign(checkoutUrl);
+    } catch (error) {
+      console.error("Stripe checkout error:", error);
+      alert("Something went wrong starting checkout. Please try again.");
+    }
   }
-
-  const isYearly = selectedPlan === "yearly";
-  const priceId = isYearly ? YEARLY_PRICE_ID : MONTHLY_PRICE_ID;
-  const trialDays = isYearly ? 7 : 0;
-
-  try {
-    const checkoutUrl = await getCheckoutUrl(app, priceId, trialDays);
-    window.location.assign(checkoutUrl);
-  } catch (error) {
-    console.error("Stripe checkout error:", error);
-    alert("Something went wrong starting checkout. Please try again.");
-  }
-}
-
-    
 
   return (
     <div className="plan">
@@ -61,199 +58,285 @@ async function handleReadClick() {
       </div>
       <div className="row">
         <div className="container">
-            <div className="plan__features--wrapper">
-                <div className="plan__features">
-                    <figure className="plan__features--icon"><IoDocument size={24} /></figure>
-                    <div className="plan__features--text"><b>Key ideas in a few min</b> with many books to read</div>
-                </div>
-                <div className="plan__features">
-                    <figure className="plan__features--icon"><GiFlowerPot size={24} /></figure>
-                    <div className="plan__features--text"><b>3 million</b> people growing with Summarist everyday</div>
-                </div>
-                <div className="plan__features">
-                    <figure className="plan__features--icon"><RiShakeHandsFill size={24} /></figure>
-                    <div className="plan__features--text"><b>Precise recommendations</b> collections curated by experts</div>
-                </div>
+          <div className="plan__features--wrapper">
+            <div className="plan__features">
+              <figure className="plan__features--icon">
+                <IoDocument size={24} />
+              </figure>
+              <div className="plan__features--text">
+                <b>Key ideas in a few min</b> with many books to read
+              </div>
             </div>
-            <div className="section__title">Choose the plan that fits you</div>
+            <div className="plan__features">
+              <figure className="plan__features--icon">
+                <GiFlowerPot size={24} />
+              </figure>
+              <div className="plan__features--text">
+                <b>3 million</b> people growing with Summarist everyday
+              </div>
+            </div>
+            <div className="plan__features">
+              <figure className="plan__features--icon">
+                <RiShakeHandsFill size={24} />
+              </figure>
+              <div className="plan__features--text">
+                <b>Precise recommendations</b> collections curated by experts
+              </div>
+            </div>
+          </div>
+          <div className="section__title">Choose the plan that fits you</div>
 
-                
-            <div className={`plan__card ${selectedPlan === "yearly" ? "plan__card--active" : "" }`}
+          <div
+            className={`plan__card ${selectedPlan === "yearly" ? "plan__card--active" : ""}`}
             onClick={() => setSelectedPlan("yearly")}
-            >
-                <div className="plan__card--circle">
-                    {selectedPlan === "yearly" && <div className="plan__card--dot"></div>}
-                </div>
-                <div className="plan__card--content">
-                    <div className="plan__card--title">Premium Plus Yearly</div>
-                    <div className="plan__card--price">$99.99/year</div>
-                    <div className="plan__card--text">7-day free trial included</div>
-                </div>
+          >
+            <div className="plan__card--circle">
+              {selectedPlan === "yearly" && (
+                <div className="plan__card--dot"></div>
+              )}
             </div>
-
-
-            <div className="plan__card--separator">
-                <div className="plan__separator">or</div>
+            <div className="plan__card--content">
+              <div className="plan__card--title">Premium Plus Yearly</div>
+              <div className="plan__card--price">$99.99/year</div>
+              <div className="plan__card--text">7-day free trial included</div>
             </div>
+          </div>
 
+          <div className="plan__card--separator">
+            <div className="plan__separator">or</div>
+          </div>
 
-            <div className={`plan__card ${selectedPlan === "monthly" ? "plan__card--active" : ""}`}
+          <div
+            className={`plan__card ${selectedPlan === "monthly" ? "plan__card--active" : ""}`}
             onClick={() => setSelectedPlan("monthly")}
-            > 
-                <div className="plan__card--circle">
-                    {selectedPlan === "monthly" && <div className="plan__card--dot"></div>}
-                </div>
-                <div className="plan__card--content">
-                    <div className="plan__card--title">Premium Plus Monthly</div>
-                    <div className="plan__card--price">$9.99/month</div>
-                    <div className="plan__card--text">No trial included</div>
-                </div>
+          >
+            <div className="plan__card--circle">
+              {selectedPlan === "monthly" && (
+                <div className="plan__card--dot"></div>
+              )}
             </div>
+            <div className="plan__card--content">
+              <div className="plan__card--title">Premium Plus Monthly</div>
+              <div className="plan__card--price">$9.99/month</div>
+              <div className="plan__card--text">No trial included</div>
+            </div>
+          </div>
 
-            <div className="plan__card--cta">
-                <span className="btn--wrapper">
-                    <button 
-                    onClick={handleReadClick} 
-                    className="btn" 
-                    style={{width: "300px"}}
-                    >
-
-                        {selectedPlan === "yearly" ? 
-                        <span>Start your free 7-day trial</span> 
-                        : 
-                        <span>Start your first month</span>}
-                        
-                    </button>
-                </span>
-                {selectedPlan === "yearly" ? 
-                <div className="plan__disclaimer">Cancel your trial at any time before it ends, and you won't be charged.</div>
-                :
-                <div className="plan__disclaimer">30-day money back guarantee, no questions asked.</div>
-                }
-                
+          <div className="plan__card--cta">
+            <span className="btn--wrapper">
+              <button
+                onClick={handleReadClick}
+                className="btn"
+                style={{ width: "300px" }}
+              >
+                {selectedPlan === "yearly" ? (
+                  <span>Start your free 7-day trial</span>
+                ) : (
+                  <span>Start your first month</span>
+                )}
+              </button>
+            </span>
+            {selectedPlan === "yearly" ? (
+              <div className="plan__disclaimer">
+                Cancel your trial at any time before it ends, and you won't be
+                charged.
+              </div>
+            ) : (
+              <div className="plan__disclaimer">
+                30-day money back guarantee, no questions asked.
+              </div>
+            )}
+          </div>
+          <div className="faq__wrapper">
+            <div
+              onClick={() => handleLadderClick("one")}
+              className="accordion__card"
+            >
+              <div className="accordion__header">
+                <div className="accordion__title">
+                  How does the free 7-day trial work?
+                </div>
+                {selectedLadder === "one" ? (
+                  <FaChevronUp size={24} />
+                ) : (
+                  <FaChevronDown size={24} />
+                )}
+              </div>
+              <div
+                className={`collapse ${selectedLadder === "one" ? "show" : ""}`}
+              >
+                <div className="accordion__body">
+                  Begin your complimentary 7-day trial with a Summarist annual
+                  membership. You are under no obligation to continue your
+                  subscription, and you will only be billed when the trial
+                  period expires. With Premium access, you can learn at your own
+                  pace and as frequently as you desire, and you may terminate
+                  your subscription prior to the conclusion of the 7-day free
+                  trial.
+                </div>
+              </div>
             </div>
-            <div className="faq__wrapper">
-                <div onClick={() => handleLadderClick("one")} className="accordion__card">
-                    <div className="accordion__header">
-                        <div className="accordion__title">How does the free 7-day trial work?</div>
-                        {selectedLadder === "one" ? <FaChevronUp size={24} /> : <FaChevronDown size={24} />}
-                        
-                    </div>
-                    <div className={`collapse ${selectedLadder === "one" ? "show" : ""}`}>
-                        <div className="accordion__body">Begin your complimentary 7-day trial with a Summarist annual membership. You are under no obligation to continue your subscription, and you will only be billed when the trial period expires. With Premium access, you can learn at your own pace and as frequently as you desire, and you may terminate your subscription prior to the conclusion of the 7-day free trial.</div>
-                    </div>
+            <div
+              onClick={() => handleLadderClick("two")}
+              className="accordion__card"
+            >
+              <div className="accordion__header">
+                <div className="accordion__title">
+                  Can I switch subscriptions from monthly to yearly, or yearly
+                  to monthly
                 </div>
-                <div onClick={() => handleLadderClick("two")} className="accordion__card">
-                    <div className="accordion__header">
-                        <div className="accordion__title">Can I switch subscriptions from monthly to yearly, or yearly to monthly</div>
-                        {selectedLadder === "two" ? <FaChevronUp size={24} /> : <FaChevronDown size={24} />}
-                    </div>
-                    <div className={`collapse ${selectedLadder === "two" ? "show" : ""}`}>
-                        <div className="accordion__body">While an annual plan is active, it is not feasible to switch to a monthly plan. However, once the current month ends, transitioning from a monthly plan to an annual plan is an option.</div>
-                    </div>
+                {selectedLadder === "two" ? (
+                  <FaChevronUp size={24} />
+                ) : (
+                  <FaChevronDown size={24} />
+                )}
+              </div>
+              <div
+                className={`collapse ${selectedLadder === "two" ? "show" : ""}`}
+              >
+                <div className="accordion__body">
+                  While an annual plan is active, it is not feasible to switch
+                  to a monthly plan. However, once the current month ends,
+                  transitioning from a monthly plan to an annual plan is an
+                  option.
                 </div>
-                <div onClick={() => handleLadderClick("three")} className="accordion__card">
-                    <div className="accordion__header">
-                        <div className="accordion__title">What's included in the Premium plan?</div>
-                        {selectedLadder === "three" ? <FaChevronUp size={24} /> : <FaChevronDown size={24} />}
-                    </div>
-                    <div className={`collapse ${selectedLadder === "three" ? "show" : ""}`}>
-                        <div className="accordion__body">Premium membership provides you with the ultimate Summarist experience, including unrestricted entry to many best-selling books high-quality audio, the ability to download titles for offline reading, and the option to send your reads to your Kindle.</div>
-                    </div>
-                </div>
-                <div onClick={() => handleLadderClick("four")} className="accordion__card">
-                    <div className="accordion__header">
-                        <div className="accordion__title">Can I cancel during my trial or subscription?</div>
-                        {selectedLadder === "four" ? <FaChevronUp size={24} /> : <FaChevronDown size={24} />}
-                    </div>
-                    <div className={`collapse ${selectedLadder === "four" ? "show" : ""}`}>
-                        <div className="accordion__body">You will not be charged if you cancel your trial before its conclusion. While you will not have complete access to the entire Summarist library, you can still expand your knowledge with one curated book per day.</div>
-                    </div>
-                </div>
+              </div>
             </div>
+            <div
+              onClick={() => handleLadderClick("three")}
+              className="accordion__card"
+            >
+              <div className="accordion__header">
+                <div className="accordion__title">
+                  What's included in the Premium plan?
+                </div>
+                {selectedLadder === "three" ? (
+                  <FaChevronUp size={24} />
+                ) : (
+                  <FaChevronDown size={24} />
+                )}
+              </div>
+              <div
+                className={`collapse ${selectedLadder === "three" ? "show" : ""}`}
+              >
+                <div className="accordion__body">
+                  Premium membership provides you with the ultimate Summarist
+                  experience, including unrestricted entry to many best-selling
+                  books high-quality audio, the ability to download titles for
+                  offline reading, and the option to send your reads to your
+                  Kindle.
+                </div>
+              </div>
+            </div>
+            <div
+              onClick={() => handleLadderClick("four")}
+              className="accordion__card"
+            >
+              <div className="accordion__header">
+                <div className="accordion__title">
+                  Can I cancel during my trial or subscription?
+                </div>
+                {selectedLadder === "four" ? (
+                  <FaChevronUp size={24} />
+                ) : (
+                  <FaChevronDown size={24} />
+                )}
+              </div>
+              <div
+                className={`collapse ${selectedLadder === "four" ? "show" : ""}`}
+              >
+                <div className="accordion__body">
+                  You will not be charged if you cancel your trial before its
+                  conclusion. While you will not have complete access to the
+                  entire Summarist library, you can still expand your knowledge
+                  with one curated book per day.
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <section id="footer">
-      <div className="container">
-        <div className="row">
-          <div className="footer__top--wrapper">
-            <div className="footer__block">
-              <div className="footer__link--title">Actions</div>
-              <div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Summarist Magazine</a>
+        <div className="container">
+          <div className="row">
+            <div className="footer__top--wrapper">
+              <div className="footer__block">
+                <div className="footer__link--title">Actions</div>
+                <div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Summarist Magazine</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Cancel Subscription</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Help</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Contact us</a>
+                  </div>
                 </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Cancel Subscription</a>
+              </div>
+              <div className="footer__block">
+                <div className="footer__link--title">Useful Links</div>
+                <div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Pricing</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Summarist Business</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Gift Cards</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Authors & Publishers</a>
+                  </div>
                 </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Help</a>
+              </div>
+              <div className="footer__block">
+                <div className="footer__link--title">Company</div>
+                <div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">About</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Careers</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Partners</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Code of Conduct</a>
+                  </div>
                 </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Contact us</a>
+              </div>
+              <div className="footer__block">
+                <div className="footer__link--title">Other</div>
+                <div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Sitemap</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Legal Notice</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Terms of Service</a>
+                  </div>
+                  <div className="footer__link--wrapper">
+                    <a className="footer__link">Privacy Policies</a>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="footer__block">
-              <div className="footer__link--title">Useful Links</div>
-              <div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Pricing</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Summarist Business</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Gift Cards</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Authors & Publishers</a>
-                </div>
+            <div className="footer__copyright--wrapper">
+              <div className="footer__copyright">
+                Copyright &copy; 2023 Summarist.
               </div>
-            </div>
-            <div className="footer__block">
-              <div className="footer__link--title">Company</div>
-              <div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">About</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Careers</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Partners</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Code of Conduct</a>
-                </div>
-              </div>
-            </div>
-            <div className="footer__block">
-              <div className="footer__link--title">Other</div>
-              <div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Sitemap</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Legal Notice</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Terms of Service</a>
-                </div>
-                <div className="footer__link--wrapper">
-                  <a className="footer__link">Privacy Policies</a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="footer__copyright--wrapper">
-            <div className="footer__copyright">
-              Copyright &copy; 2023 Summarist.
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
     </div>
   );
 }

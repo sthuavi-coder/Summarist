@@ -16,17 +16,6 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const loggedInOrOut = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-
-      if (currentUser) {
-        console.log(
-          "logged in as:",
-          currentUser.isAnonymous ? "Guest" : currentUser.email,
-          currentUser,
-        );
-      } else {
-        console.log("logged out");
-        setSubscription(null);
-      }
     });
     return () => loggedInOrOut();
   }, []);
@@ -81,8 +70,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-
-   useEffect(() => {
+  useEffect(() => {
     if (loading) return;
 
     if (!user) {
@@ -95,17 +83,8 @@ export function AuthProvider({ children }) {
       subscription?.items?.[0]?.price?.product?.name ||
       subscription?.role ||
       (subscribed ? "Premium" : "Basic (Free)");
-
-    console.log(
-      `Auth Status: Logged In | Email: ${email} | Plan: ${planName} (${
-        subscription?.status || "free"
-      })`,
-    );
   }, [user, subscription, subscribed, loading]);
 
-
-
-  
   return (
     <AuthContext.Provider
       value={{

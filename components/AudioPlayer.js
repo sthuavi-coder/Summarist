@@ -19,39 +19,39 @@ export default function ({ book }) {
   const playAnimationRef = useRef(null);
 
   const skipForward = () => {
-  if (audioRef.current) {
-    audioRef.current.currentTime += 10;
-    updateProgress();
-  }
-};
-const skipBackward = () => {
-  if (audioRef.current) {
-    audioRef.current.currentTime -= 10;
-    updateProgress();
-  }
-};
-
-  const updateProgress = useCallback(() =>{
-  if (audioRef.current && progressBarRef.current && duration) {
-    const currentTime= audioRef.current.currentTime;
-    setTimeProgress(currentTime);
-    progressBarRef.current.value = currentTime.toString();
-    progressBarRef.current.style.setProperty(
-      '--range-progress',
-      `${(currentTime / duration) * 100}%`
-    );
-  }
-}, [duration,setTimeProgress, audioRef, progressBarRef]);
-
-  const startAnimation = useCallback(() =>{
-  if (audioRef.current && progressBarRef.current && duration) {
-    const animate = () => {
+    if (audioRef.current) {
+      audioRef.current.currentTime += 10;
       updateProgress();
+    }
+  };
+  const skipBackward = () => {
+    if (audioRef.current) {
+      audioRef.current.currentTime -= 10;
+      updateProgress();
+    }
+  };
+
+  const updateProgress = useCallback(() => {
+    if (audioRef.current && progressBarRef.current && duration) {
+      const currentTime = audioRef.current.currentTime;
+      setTimeProgress(currentTime);
+      progressBarRef.current.value = currentTime.toString();
+      progressBarRef.current.style.setProperty(
+        "--range-progress",
+        `${(currentTime / duration) * 100}%`,
+      );
+    }
+  }, [duration, setTimeProgress, audioRef, progressBarRef]);
+
+  const startAnimation = useCallback(() => {
+    if (audioRef.current && progressBarRef.current && duration) {
+      const animate = () => {
+        updateProgress();
+        playAnimationRef.current = requestAnimationFrame(animate);
+      };
       playAnimationRef.current = requestAnimationFrame(animate);
-    };
-    playAnimationRef.current = requestAnimationFrame(animate);
-  }
-}, [updateProgress, duration, audioRef, progressBarRef]);
+    }
+  }, [updateProgress, duration, audioRef, progressBarRef]);
 
   useEffect(() => {
     if (isPlaying) {
@@ -66,53 +66,52 @@ const skipBackward = () => {
       updateProgress();
     }
     return () => {
-        if (playAnimationRef.current !== null) {
+      if (playAnimationRef.current !== null) {
         cancelAnimationFrame(playAnimationRef.current);
-    }
-    }
+      }
+    };
   }, [isPlaying, audioRef, startAnimation, updateProgress]);
 
   const onLoadedMetadata = () => {
     const seconds = audioRef.current?.duration;
     if (seconds !== undefined) {
-        setDuration(seconds);
-        if (progressBarRef.current) {
-            progressBarRef.current.max = seconds.toString();
-        }
+      setDuration(seconds);
+      if (progressBarRef.current) {
+        progressBarRef.current.max = seconds.toString();
+      }
     }
   };
 
   const handleProgressChange = () => {
-  if (audioRef.current && progressBarRef.current) {
-    const newTime = Number(progressBarRef.current.value);
-    audioRef.current.currentTime = newTime;
-    setTimeProgress(newTime);
-    // if progress bar changes while audio is on pause
-    progressBarRef.current.style.setProperty(
-      '--range-progress',
-      `${(newTime / duration) * 100}%`
-    );
-  }
-};
+    if (audioRef.current && progressBarRef.current) {
+      const newTime = Number(progressBarRef.current.value);
+      audioRef.current.currentTime = newTime;
+      setTimeProgress(newTime);
+      progressBarRef.current.style.setProperty(
+        "--range-progress",
+        `${(newTime / duration) * 100}%`,
+      );
+    }
+  };
 
   const formatTime = (time) => {
-  if (typeof time === 'number' && !isNaN(time)) {
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    
-    const formatMinutes = minutes.toString().padStart(2, '0');
-    const formatSeconds = seconds.toString().padStart(2, '0');
-    return `${formatMinutes}:${formatSeconds}`;
-  }
-  return '00:00';
-}; 
+    if (typeof time === "number" && !isNaN(time)) {
+      const minutes = Math.floor(time / 60);
+      const seconds = Math.floor(time % 60);
+
+      const formatMinutes = minutes.toString().padStart(2, "0");
+      const formatSeconds = seconds.toString().padStart(2, "0");
+      return `${formatMinutes}:${formatSeconds}`;
+    }
+    return "00:00";
+  };
 
   return (
     <div className="audio__wrapper">
-      <audio 
-      src={book.audioLink} 
-      ref={audioRef}
-      onLoadedMetadata={onLoadedMetadata}
+      <audio
+        src={book.audioLink}
+        ref={audioRef}
+        onLoadedMetadata={onLoadedMetadata}
       ></audio>
 
       <div className="audio__track--wrapper">
@@ -158,8 +157,7 @@ const skipBackward = () => {
           defaultValue={0}
           max={duration || 0}
           style={{
-    "--range-progress": `${duration ? (timeProgress / duration) * 100 : 0}%`,
-  
+            "--range-progress": `${duration ? (timeProgress / duration) * 100 : 0}%`,
           }}
         />
         <div className="audio__time">{formatTime(duration)}</div>

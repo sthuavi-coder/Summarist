@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createUserWithEmailAndPassword,
@@ -9,7 +9,6 @@ import {
   signInWithPopup,
   signInAnonymously,
   sendPasswordResetEmail,
-  signOut,
 } from "firebase/auth";
 import { auth } from "../firebase/init";
 import google from "../assets/google.png";
@@ -22,7 +21,7 @@ export default function AuthModal() {
   const [error, setError] = useState("");
   const [loginOrSignup, setloginOrSignup] = useState(true);
   const router = useRouter();
-  const { modalOpen, closeAuthModal, handleSignOut } = useAuth();
+  const { modalOpen, closeAuthModal } = useAuth();
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -33,7 +32,7 @@ export default function AuthModal() {
       router.push("/foryou");
       setEmail("");
       setPassword("");
-      closeAuthModal()
+      closeAuthModal();
     } catch (err) {
       setError(err.message);
     }
@@ -46,7 +45,7 @@ export default function AuthModal() {
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       router.push("/foryou");
-      closeAuthModal()
+      closeAuthModal();
     } catch (err) {
       setError(err.message);
     }
@@ -58,7 +57,7 @@ export default function AuthModal() {
     try {
       await signInWithPopup(auth, provider);
       router.push("/foryou");
-      closeAuthModal()
+      closeAuthModal();
     } catch (err) {
       setError(err.message);
     }
@@ -69,7 +68,7 @@ export default function AuthModal() {
     try {
       await signInAnonymously(auth);
       router.push("foryou");
-      closeAuthModal()
+      closeAuthModal();
     } catch (err) {
       setError(err.message);
     }
@@ -90,8 +89,6 @@ export default function AuthModal() {
       console.error(error.message);
     }
   }
-
-  
 
   if (!modalOpen) return null;
 
@@ -207,10 +204,7 @@ export default function AuthModal() {
               >
                 Don't have an account?
               </button>
-              <div
-                onClick={closeAuthModal}
-                className="auth-close"
-              >
+              <div onClick={closeAuthModal} className="auth-close">
                 <AiOutlineClose />
               </div>
             </>
@@ -226,10 +220,7 @@ export default function AuthModal() {
               >
                 Already have an account?
               </button>
-              <div
-                onClick={closeAuthModal}
-                className="auth-close"
-              >
+              <div onClick={closeAuthModal} className="auth-close">
                 <AiOutlineClose />
               </div>
             </>
